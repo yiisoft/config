@@ -16,6 +16,9 @@ use function in_array;
  */
 final class PackagesListBuilder
 {
+    /**
+     * @param string[] $packageTypes
+     */
     public function __construct(
         private readonly Composer $composer,
         private readonly array $packageTypes,
@@ -57,7 +60,7 @@ final class PackagesListBuilder
             $packageDepths[$name] = [$depth, ++$n];
         }
 
-        /** @psalm-var array<string, array{0:int,1:int}> $packageDepths */
+        /** @var array<string, array{0:int,1:int}> $packageDepths */
 
         uasort($packageDepths, static function (array $a, array $b) {
             $result = $a[0] <=> $b[0];

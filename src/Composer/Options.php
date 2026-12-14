@@ -37,6 +37,9 @@ final class Options
      */
     private array $packageTypes = self::DEFAULT_PACKAGE_TYPES;
 
+    /**
+     * @param array<mixed> $extra
+     */
     public function __construct(array $extra)
     {
         if (!isset($extra['config-plugin-options']) || !is_array($extra['config-plugin-options'])) {
@@ -45,8 +48,9 @@ final class Options
 
         $options = $extra['config-plugin-options'];
 
-        if (!empty($options['merge-plan-file'])) {
-            $this->mergePlanFile = (string) $options['merge-plan-file'];
+        $mergePlanFile = $options['merge-plan-file'] ?? null;
+        if (!empty($mergePlanFile) && is_string($mergePlanFile)) {
+            $this->mergePlanFile = $mergePlanFile;
         }
 
         if (isset($options['build-merge-plan'])) {
@@ -61,7 +65,10 @@ final class Options
         }
 
         if (isset($options['source-directory'])) {
-            $this->sourceDirectory = $this->normalizePath((string) $options['source-directory']);
+            $sourceDirectory = $options['source-directory'];
+            if (is_string($sourceDirectory)) {
+                $this->sourceDirectory = $this->normalizePath($sourceDirectory);
+            }
         }
 
         if (isset($options['package-types'])) {

@@ -34,7 +34,7 @@ final class FilesExtractor
      *
      * @throws ErrorException If an error occurred during the extract.
      *
-     * @psalm-return array<string, Context>
+     * @return array<string, Context>
      */
     public function extract(string $group): array
     {
@@ -72,11 +72,11 @@ final class FilesExtractor
     }
 
     /**
-     * @psalm-param array<string, string[]> $data
+     * @param array<string, string[]> $data
      *
      * @throws ErrorException If an error occurred during the process.
      *
-     * @psalm-return array<string, Context>
+     * @return array<string, Context>
      */
     private function process(string $environment, string $group, array $data): array
     {
@@ -102,7 +102,7 @@ final class FilesExtractor
                 }
 
                 $filePath = $this->paths->absolute($item, $package);
-                /** @psalm-var list<string> $files */
+                /** @var list<string> $files */
                 $files = Options::containsWildcard($item) ? glob($filePath) : [$filePath];
 
                 foreach ($files as $file) {

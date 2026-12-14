@@ -17,8 +17,7 @@ final class RemoveKeysFromVendor
     private readonly array $keys;
 
     /**
-     * @var string[][]
-     * @psalm-var list<non-empty-array<string>>
+     * @var list<non-empty-array<string>>
      */
     private array $packages = [];
 
@@ -48,8 +47,7 @@ final class RemoveKeysFromVendor
     }
 
     /**
-     * @return string[][]
-     * @psalm-return list<non-empty-array<string>>
+     * @return list<non-empty-array<string>> The vendor packages with groups.
      */
     public function getPackages(): array
     {

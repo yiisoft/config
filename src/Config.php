@@ -9,7 +9,6 @@ use Yiisoft\Config\Composer\Options;
 use Yiisoft\Config\Composer\EventHandler;
 
 use function extract;
-use function func_get_arg;
 use function restore_error_handler;
 use function set_error_handler;
 use function sprintf;
@@ -29,7 +28,7 @@ final class Config implements ConfigInterface
     private bool $isBuildingParams = false;
 
     /**
-     * @psalm-var array<string, array>
+     * @var array<string, array<mixed>>
      */
     private array $build = [];
 
@@ -51,8 +50,11 @@ final class Config implements ConfigInterface
     ) {
         $environment = empty($environment) ? Options::DEFAULT_ENVIRONMENT : $environment;
 
-        /** @psalm-suppress UnresolvableInclude, MixedArgument */
-        $mergePlan = new MergePlan(require $paths->absolute($mergePlanFile));
+        /**
+         * @var array<string, array<string, array<string, string[]>>> $mergePlanArray
+         */
+        $mergePlanArray = require $paths->absolute($mergePlanFile);
+        $mergePlan = new MergePlan($mergePlanArray);
 
         if (!$mergePlan->hasEnvironment($environment)) {
             $this->throwException(sprintf('The "%s" configuration environment does not exist.', $environment));
@@ -103,8 +105,11 @@ final class Config implements ConfigInterface
      * Builds the configuration of the group.
      *
      * @param string $group The group name.
+     * @param array<mixed> $result The result of merging.
      *
      * @throws ErrorException If an error occurred during the build.
+     *
+     * @return array<mixed> The built configuration of the group.
      */
     private function buildGroup(string $group, array $result = [], ?string $originalGroup = null): array
     {
@@ -156,27 +161,28 @@ final class Config implements ConfigInterface
      *
      * @throws ErrorException If an error occurred during the build.
      *
-     * @return array The configuration from the file.
+     * @return array<mixed> The configuration from the file.
      */
     private function buildFile(string $filePath): array
     {
-        $scopeRequire = static function (): array {
-            /** @psalm-suppress InvalidArgument, MissingClosureParamType */
-            set_error_handler(static function (int $errorNumber, string $errorString, string $errorFile, int $errorLine) {
-                throw new ErrorException($errorString, $errorNumber, 0, $errorFile, $errorLine);
-            });
-
-            /** @psalm-suppress MixedArgument, PossiblyFalseArgument */
-            extract(func_get_arg(1), EXTR_SKIP);
-
+        $scopeRequire
             /**
-             * @psalm-suppress UnresolvableInclude
-             * @psalm-var array
+             * @param array<string, mixed> $scope
              */
-            $result = require func_get_arg(0);
-            restore_error_handler();
-            return $result;
-        };
+            = static function (string $file, array $scope): array {
+                set_error_handler(static function (int $errorNumber, string $errorString, string $errorFile, int $errorLine) {
+                    throw new ErrorException($errorString, $errorNumber, 0, $errorFile, $errorLine);
+                });
+
+                extract($scope, EXTR_SKIP);
+
+                /**
+                 * @var array<mixed> $result
+                 */
+                $result = require $file;
+                restore_error_handler();
+                return $result;
+            };
 
         $scope = [];
 
@@ -185,7 +191,6 @@ final class Config implements ConfigInterface
             $scope['params'] = $this->paramsGroup === null ? [] : $this->build[$this->paramsGroup];
         }
 
-        /** @psalm-suppress TooManyArguments */
         return $scopeRequire($filePath, $scope);
     }
 

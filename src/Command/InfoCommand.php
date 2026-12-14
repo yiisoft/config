@@ -130,7 +130,7 @@ final class InfoCommand extends BaseCommand
     }
 
     /**
-     * @psalm-param array<string, string|string[]> $configuration
+     * @param array<string, string|string[]> $configuration
      */
     private function writeConfiguration(
         SymfonyStyle $io,

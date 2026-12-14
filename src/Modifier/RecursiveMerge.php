@@ -80,7 +80,7 @@ final class RecursiveMerge
 {
     /**
      * @param string[] $groups
-     * @psalm-param positive-int|null $depth
+     * @param positive-int|null $depth
      */
     private function __construct(
         private readonly array $groups,
@@ -94,7 +94,7 @@ final class RecursiveMerge
 
     /**
      * @param string[] $groups
-     * @psalm-param positive-int|null $depth
+     * @param positive-int|null $depth
      */
     public static function groupsWithDepth(array $groups, ?int $depth): self
     {
@@ -110,7 +110,7 @@ final class RecursiveMerge
     }
 
     /**
-     * @psalm-return positive-int|null
+     * @return positive-int|null
      */
     public function getDepth(): ?int
     {

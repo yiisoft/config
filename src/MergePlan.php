@@ -12,7 +12,7 @@ use Yiisoft\Config\Composer\Options;
 final class MergePlan
 {
     /**
-     * @psalm-param array<string, array<string, array<string, string[]>>> $mergePlan
+     * @param array<string, array<string, array<string, string[]>>> $mergePlan
      */
     public function __construct(
         private array $mergePlan = [],
@@ -70,9 +70,7 @@ final class MergePlan
      */
     public function addGroup(string $group, string $environment = Options::DEFAULT_ENVIRONMENT): void
     {
-        if (!isset($this->mergePlan[$environment][$group])) {
-            $this->mergePlan[$environment][$group] = [];
-        }
+        $this->mergePlan[$environment][$group] ??= [];
     }
 
     /**
@@ -91,7 +89,7 @@ final class MergePlan
     /**
      * Returns the merge plan as an array.
      *
-     * @psalm-return array<string, array<string, array<string, string[]>>>
+     * @return array<string, array<string, array<string, string[]>>>
      */
     public function toArray(): array
     {

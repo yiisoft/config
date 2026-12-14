@@ -9,54 +9,64 @@ use Composer\Factory;
 use Composer\Package\BasePackage;
 
 use function dirname;
+use function is_string;
 
 /**
  * @internal
- * @psalm-type PackageConfigurationType = array<string, string|list<string>>
- * @psalm-type EnvironmentsConfigurationType = array<string, array<string, string|string[]>>
+ * @phpstan-type PackageConfigurationType = array<string, string|list<string>>
+ * @phpstan-type EnvironmentsConfigurationType = array<string, array<string, string|string[]>>
  */
 final class ConfigSettings
 {
     private readonly Options $options;
 
     /**
-     * @psalm-var PackageConfigurationType
+     * @var PackageConfigurationType
      */
     private readonly array $packageConfiguration;
 
     /**
-     * @psalm-var EnvironmentsConfigurationType
+     * @var EnvironmentsConfigurationType
      */
     private readonly array $environmentsConfiguration;
 
+    /**
+     * @param array<mixed> $composerExtra
+     */
     private function __construct(
         private readonly string $path,
         array $composerExtra,
     ) {
-        if (isset($composerExtra['config-plugin-file'])) {
+        $configPluginFile = $composerExtra['config-plugin-file'] ?? null;
+
+        if (is_string($configPluginFile)) {
             /**
-             * @var array $extra
-             * @psalm-suppress UnresolvableInclude,MixedOperand
+             * @var array<string, mixed> $extra
              */
-            $extra = require $this->path . '/' . $composerExtra['config-plugin-file'];
+            $extra = require $this->path . '/' . $configPluginFile;
         } else {
             $extra = $composerExtra;
         }
 
         $this->options = new Options($extra);
 
-        /** @psalm-var PackageConfigurationType */
-        $this->packageConfiguration = (array) ($extra['config-plugin'] ?? []);
+        /** @var PackageConfigurationType $packageConfiguration */
+        $packageConfiguration = (array) ($extra['config-plugin'] ?? []);
+        $this->packageConfiguration = $packageConfiguration;
 
-        /** @psalm-var EnvironmentsConfigurationType */
-        $this->environmentsConfiguration = $extra['config-plugin-environments'] ?? [];
+        /** @var EnvironmentsConfigurationType $environmentsConfiguration */
+        $environmentsConfiguration = $extra['config-plugin-environments'] ?? [];
+        $this->environmentsConfiguration = $environmentsConfiguration;
     }
 
     public static function forRootPackage(Composer $composer): self
     {
-        /** @psalm-suppress PossiblyFalseArgument */
+        /**
+         * @var non-empty-string $rootPath Because the Composer file always exists when the plugin is running.
+         */
+        $rootPath = realpath(dirname(Factory::getComposerFile()));
         return new self(
-            realpath(dirname(Factory::getComposerFile())),
+            $rootPath,
             $composer->getPackage()->getExtra(),
         );
     }
@@ -90,9 +100,7 @@ final class ConfigSettings
     /**
      * Returns the root package configuration.
      *
-     * @return array The root package configuration.
-     *
-     * @psalm-return PackageConfigurationType
+     * @return PackageConfigurationType The root package configuration.
      */
     public function packageConfiguration(): array
     {
@@ -102,9 +110,7 @@ final class ConfigSettings
     /**
      * Returns the environments configuration.
      *
-     * @return array The environments configuration.
-     *
-     * @psalm-return EnvironmentsConfigurationType
+     * @return EnvironmentsConfigurationType The environments configuration.
      */
     public function environmentsConfiguration(): array
     {

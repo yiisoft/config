@@ -14,8 +14,8 @@ use function str_replace;
 
 /**
  * @internal
- * @psalm-import-type PackageConfigurationType from ConfigSettings
- * @psalm-import-type EnvironmentsConfigurationType from ConfigSettings
+ * @phpstan-import-type PackageConfigurationType from ConfigSettings
+ * @phpstan-import-type EnvironmentsConfigurationType from ConfigSettings
  */
 final class ProcessHelper
 {
@@ -23,7 +23,7 @@ final class ProcessHelper
     private readonly ConfigSettings $appConfigSettings;
 
     /**
-     * @psalm-var array<string, BasePackage>
+     * @var array<string, BasePackage>
      */
     private readonly array $packages;
 
@@ -33,8 +33,11 @@ final class ProcessHelper
     public function __construct(
         private readonly Composer $composer,
     ) {
-        /** @psalm-suppress UnresolvableInclude, MixedOperand */
-        require_once $composer->getConfig()->get('vendor-dir') . '/autoload.php';
+        /**
+         * @var string $vendorDir Because vendor directory always exists when the plugin is running.
+         */
+        $vendorDir = $composer->getConfig()->get('vendor-dir');
+        require_once $vendorDir . '/autoload.php';
 
         $this->appConfigSettings = ConfigSettings::forRootPackage($composer);
 
@@ -51,7 +54,7 @@ final class ProcessHelper
     /**
      * Returns all vendor packages.
      *
-     * @psalm-return array<string, BasePackage>
+     * @return array<string, BasePackage>
      */
     public function getPackages(): array
     {
@@ -61,7 +64,7 @@ final class ProcessHelper
     /**
      * Returns vendor packages without packages from the vendor override sublayer.
      *
-     * @psalm-return array<string, BasePackage>
+     * @return array<string, BasePackage>
      */
     public function getVendorPackages(): array
     {
@@ -79,7 +82,7 @@ final class ProcessHelper
     /**
      * Returns vendor packages only from the vendor override sublayer.
      *
-     * @psalm-return array<string, BasePackage>
+     * @return array<string, BasePackage>
      */
     public function getVendorOverridePackages(): array
     {
@@ -123,9 +126,7 @@ final class ProcessHelper
     /**
      * Returns the root package configuration.
      *
-     * @return array The root package configuration.
-     *
-     * @psalm-return PackageConfigurationType
+     * @return PackageConfigurationType The root package configuration.
      */
     public function getRootPackageConfig(): array
     {
@@ -135,9 +136,7 @@ final class ProcessHelper
     /**
      * Returns the environment configuration.
      *
-     * @return array The environment configuration.
-     *
-     * @psalm-return EnvironmentsConfigurationType
+     * @return EnvironmentsConfigurationType The environment configuration.
      */
     public function getEnvironmentConfig(): array
     {
