@@ -20,7 +20,7 @@ The package becomes a plugin holding both the code and its default configuration
 
 ## Requirements
 
-- PHP 8.1 - 8.5.
+- PHP 8.1 - 8.6.
 - Composer 2.3 or higher.
 
 ## Installation
