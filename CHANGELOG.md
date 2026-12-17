@@ -2,7 +2,6 @@
 
 ## 1.6.3 under development
 
-- Chg #207: Replace Psalm with PHPStan (@dyaskur)
 - Enh #208: Add PHP 8.6 support (@dyaskur)
 - Chg #207: Replace Psalm with PHPStan (@dyaskur, @vjik)
 - Enh #193: Explicitly import classes, functions, and constants in "use" section (@mspirkov)
