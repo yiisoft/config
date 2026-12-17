@@ -9,7 +9,6 @@ use Composer\Factory;
 use Composer\Package\BasePackage;
 
 use function dirname;
-use function is_string;
 
 /**
  * @internal
@@ -37,36 +36,33 @@ final class ConfigSettings
         private readonly string $path,
         array $composerExtra,
     ) {
-        $configPluginFile = $composerExtra['config-plugin-file'] ?? null;
-
-        if (is_string($configPluginFile)) {
+        /**
+         * @var array{'config-plugin-file'?: string, 'config-plugin'?: PackageConfigurationType, 'config-plugin-environments'?: EnvironmentsConfigurationType, ...} $composerExtra
+         */
+        if (isset($composerExtra['config-plugin-file'])) {
             /**
              * @var array<string, mixed> $extra
              */
-            $extra = require $this->path . '/' . $configPluginFile;
+            $extra = require $this->path . '/' . $composerExtra['config-plugin-file'];
         } else {
             $extra = $composerExtra;
         }
 
+        /**
+         * @var array{'config-plugin'?: PackageConfigurationType, 'config-plugin-environments'?: EnvironmentsConfigurationType, ...} $extra
+         */
         $this->options = new Options($extra);
 
-        /** @var PackageConfigurationType $packageConfiguration */
-        $packageConfiguration = (array) ($extra['config-plugin'] ?? []);
-        $this->packageConfiguration = $packageConfiguration;
+        $this->packageConfiguration = (array) ($extra['config-plugin'] ?? []);
 
-        /** @var EnvironmentsConfigurationType $environmentsConfiguration */
-        $environmentsConfiguration = $extra['config-plugin-environments'] ?? [];
-        $this->environmentsConfiguration = $environmentsConfiguration;
+        $this->environmentsConfiguration = $extra['config-plugin-environments'] ?? [];
     }
 
     public static function forRootPackage(Composer $composer): self
     {
-        /**
-         * @var non-empty-string $rootPath Because the Composer file always exists when the plugin is running.
-         */
-        $rootPath = realpath(dirname(Factory::getComposerFile()));
         return new self(
-            $rootPath,
+            /** @phpstan-ignore-next-line argument.type */
+            realpath(dirname(Factory::getComposerFile())),
             $composer->getPackage()->getExtra(),
         );
     }

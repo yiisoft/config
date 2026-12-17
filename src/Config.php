@@ -9,6 +9,7 @@ use Yiisoft\Config\Composer\Options;
 use Yiisoft\Config\Composer\EventHandler;
 
 use function extract;
+use function func_get_arg;
 use function restore_error_handler;
 use function set_error_handler;
 use function sprintf;
@@ -50,11 +51,8 @@ final class Config implements ConfigInterface
     ) {
         $environment = empty($environment) ? Options::DEFAULT_ENVIRONMENT : $environment;
 
-        /**
-         * @var array<string, array<string, array<string, string[]>>> $mergePlanArray
-         */
-        $mergePlanArray = require $paths->absolute($mergePlanFile);
-        $mergePlan = new MergePlan($mergePlanArray);
+        /** @phpstan-ignore-next-line argument.type */
+        $mergePlan = new MergePlan(require $paths->absolute($mergePlanFile));
 
         if (!$mergePlan->hasEnvironment($environment)) {
             $this->throwException(sprintf('The "%s" configuration environment does not exist.', $environment));
@@ -165,24 +163,21 @@ final class Config implements ConfigInterface
      */
     private function buildFile(string $filePath): array
     {
-        $scopeRequire
+        $scopeRequire = static function (): array {
+            set_error_handler(static function (int $errorNumber, string $errorString, string $errorFile, int $errorLine) {
+                throw new ErrorException($errorString, $errorNumber, 0, $errorFile, $errorLine);
+            });
+
+            /** @phpstan-ignore-next-line argument.type */
+            extract(func_get_arg(1), EXTR_SKIP);
+
             /**
-             * @param array<string, mixed> $scope
+             * @var array<mixed> $result
              */
-            = static function (string $file, array $scope): array {
-                set_error_handler(static function (int $errorNumber, string $errorString, string $errorFile, int $errorLine) {
-                    throw new ErrorException($errorString, $errorNumber, 0, $errorFile, $errorLine);
-                });
-
-                extract($scope, EXTR_SKIP);
-
-                /**
-                 * @var array<mixed> $result
-                 */
-                $result = require $file;
-                restore_error_handler();
-                return $result;
-            };
+            $result = require func_get_arg(0);
+            restore_error_handler();
+            return $result;
+        };
 
         $scope = [];
 
@@ -191,6 +186,7 @@ final class Config implements ConfigInterface
             $scope['params'] = $this->paramsGroup === null ? [] : $this->build[$this->paramsGroup];
         }
 
+        /** @phpstan-ignore-next-line arguments.count */
         return $scopeRequire($filePath, $scope);
     }
 
