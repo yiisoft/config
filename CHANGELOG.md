@@ -1,11 +1,11 @@
 # Yii Config Change Log
 
-## 1.6.3 under development
+## 1.6.3 December 17, 2026
 
-- Enh #208: Add PHP 8.6 support (@dyaskur)
 - Chg #207: Replace Psalm with PHPStan (@dyaskur, @vjik)
 - Enh #193: Explicitly import classes, functions, and constants in "use" section (@mspirkov)
 - Enh #194: Remove unnecessary files from Composer package (@mspirkov)
+- Enh #208: Add PHP 8.6 support (@dyaskur)
 
 ## 1.6.2 December 19, 2025
 
