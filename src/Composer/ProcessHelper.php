@@ -33,11 +33,8 @@ final class ProcessHelper
     public function __construct(
         private readonly Composer $composer,
     ) {
-        /**
-         * @var string $vendorDir Because vendor directory always exists when the plugin is running.
-         */
-        $vendorDir = $composer->getConfig()->get('vendor-dir');
-        require_once $vendorDir . '/autoload.php';
+        /** @phpstan-ignore-next-line binaryOp.invalid */
+        require_once $composer->getConfig()->get('vendor-dir') . '/autoload.php';
 
         $this->appConfigSettings = ConfigSettings::forRootPackage($composer);
 

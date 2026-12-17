@@ -2,7 +2,7 @@
 
 ## 1.6.3 under development
 
-- Chg #207: Replace Psalm with PHPStan (@dyaskur)
+- Chg #207: Replace Psalm with PHPStan (@dyaskur, @vjik)
 - Enh #193: Explicitly import classes, functions, and constants in "use" section (@mspirkov)
 - Enh #194: Remove unnecessary files from Composer package (@mspirkov)
 

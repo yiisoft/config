@@ -49,11 +49,10 @@ final class Options
         $options = $extra['config-plugin-options'];
 
         /**
-         * @var string|null $mergePlanFile
+         * @var array{'merge-plan-file'?: string, 'source-directory'?: string, ...} $options
          */
-        $mergePlanFile = $options['merge-plan-file'] ?? null;
-        if (!empty($mergePlanFile)) {
-            $this->mergePlanFile = (string) $mergePlanFile;
+        if (!empty($options['merge-plan-file'])) {
+            $this->mergePlanFile = (string) $options['merge-plan-file'];
         }
 
         if (isset($options['build-merge-plan'])) {
@@ -67,12 +66,8 @@ final class Options
             );
         }
 
-        /**
-         * @var string|null $sourceDirectory
-         */
-        $sourceDirectory = $options['source-directory'] ?? null;
-        if ($sourceDirectory !== null) {
-            $this->sourceDirectory = $this->normalizePath((string) $sourceDirectory);
+        if (isset($options['source-directory'])) {
+            $this->sourceDirectory = $this->normalizePath((string) $options['source-directory']);
         }
 
         if (isset($options['package-types'])) {
