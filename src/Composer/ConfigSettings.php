@@ -9,7 +9,6 @@ use Composer\Factory;
 use Composer\Package\BasePackage;
 
 use function dirname;
-use function is_string;
 
 /**
  * @internal
@@ -37,9 +36,12 @@ final class ConfigSettings
         private readonly string $path,
         array $composerExtra,
     ) {
+        /**
+         * @var string|null $configPluginFile
+         */
         $configPluginFile = $composerExtra['config-plugin-file'] ?? null;
 
-        if (is_string($configPluginFile)) {
+        if ($configPluginFile !== null) {
             /**
              * @var array<string, mixed> $extra
              */

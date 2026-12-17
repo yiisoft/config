@@ -165,24 +165,20 @@ final class Config implements ConfigInterface
      */
     private function buildFile(string $filePath): array
     {
-        $scopeRequire
+        $scopeRequire = static function (string $file, array $scope): array {
+            set_error_handler(static function (int $errorNumber, string $errorString, string $errorFile, int $errorLine) {
+                throw new ErrorException($errorString, $errorNumber, 0, $errorFile, $errorLine);
+            });
+
+            extract($scope, EXTR_SKIP);
+
             /**
-             * @param array<string, mixed> $scope
+             * @var array<mixed> $result
              */
-            = static function (string $file, array $scope): array {
-                set_error_handler(static function (int $errorNumber, string $errorString, string $errorFile, int $errorLine) {
-                    throw new ErrorException($errorString, $errorNumber, 0, $errorFile, $errorLine);
-                });
-
-                extract($scope, EXTR_SKIP);
-
-                /**
-                 * @var array<mixed> $result
-                 */
-                $result = require $file;
-                restore_error_handler();
-                return $result;
-            };
+            $result = require $file;
+            restore_error_handler();
+            return $result;
+        };
 
         $scope = [];
 
