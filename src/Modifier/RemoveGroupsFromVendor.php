@@ -10,12 +10,12 @@ namespace Yiisoft\Config\Modifier;
 final class RemoveGroupsFromVendor
 {
     /**
-     * @psalm-var array<string, string[]>
+     * @var array<string, string[]>
      */
     private array $groups = [];
 
     /**
-     * @psalm-param array<string, string|string[]> $groups
+     * @param array<string, string|string[]> $groups
      */
     public function __construct(array $groups)
     {

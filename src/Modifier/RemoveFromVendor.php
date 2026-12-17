@@ -119,7 +119,7 @@ final class RemoveFromVendor
      *   ]),
      * ```
      *
-     * @psalm-param array<string,string|string[]> $groups
+     * @param array<string,string|string[]> $groups
      */
     public static function groups(array $groups): RemoveGroupsFromVendor
     {

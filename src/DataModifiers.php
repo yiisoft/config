@@ -21,22 +21,22 @@ use function array_shift;
 final class DataModifiers
 {
     /**
-     * @psalm-var array<string, int|null>
+     * @var array<string, int|null>
      */
     private readonly array $mergedGroupsRecursionDepthMap;
 
     /**
-     * @psalm-var array<string, array-key>
+     * @var array<string, array-key>
      */
     private readonly array $reverseMergeGroupsIndex;
 
     /**
-     * @psalm-var array<string, true>
+     * @var array<string, true>
      */
     private array $removeFromVendorGroupsIndex = [];
 
     /**
-     * @psalm-var array<string, array<string, mixed>>
+     * @var array<string, array<mixed>>
      */
     private array $removeFromVendorKeysIndex = [];
 
@@ -136,7 +136,7 @@ final class DataModifiers
     }
 
     /**
-     * @psalm-param non-empty-array<array-key, string> $keyPath
+     * @param non-empty-array<array-key, string> $keyPath
      */
     public function shouldRemoveKeyFromVendor(Context $context, array $keyPath): bool
     {

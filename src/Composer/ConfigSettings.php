@@ -12,50 +12,56 @@ use function dirname;
 
 /**
  * @internal
- * @psalm-type PackageConfigurationType = array<string, string|list<string>>
- * @psalm-type EnvironmentsConfigurationType = array<string, array<string, string|string[]>>
+ * @phpstan-type PackageConfigurationType = array<string, string|list<string>>
+ * @phpstan-type EnvironmentsConfigurationType = array<string, array<string, string|string[]>>
  */
 final class ConfigSettings
 {
     private readonly Options $options;
 
     /**
-     * @psalm-var PackageConfigurationType
+     * @var PackageConfigurationType
      */
     private readonly array $packageConfiguration;
 
     /**
-     * @psalm-var EnvironmentsConfigurationType
+     * @var EnvironmentsConfigurationType
      */
     private readonly array $environmentsConfiguration;
 
+    /**
+     * @param array<mixed> $composerExtra
+     */
     private function __construct(
         private readonly string $path,
         array $composerExtra,
     ) {
+        /**
+         * @var array{'config-plugin-file'?: string, 'config-plugin'?: PackageConfigurationType, 'config-plugin-environments'?: EnvironmentsConfigurationType, ...} $composerExtra
+         */
         if (isset($composerExtra['config-plugin-file'])) {
             /**
-             * @var array $extra
-             * @psalm-suppress UnresolvableInclude,MixedOperand
+             * @var array<string, mixed> $extra
              */
             $extra = require $this->path . '/' . $composerExtra['config-plugin-file'];
         } else {
             $extra = $composerExtra;
         }
 
+        /**
+         * @var array{'config-plugin'?: PackageConfigurationType, 'config-plugin-environments'?: EnvironmentsConfigurationType, ...} $extra
+         */
         $this->options = new Options($extra);
 
-        /** @psalm-var PackageConfigurationType */
         $this->packageConfiguration = (array) ($extra['config-plugin'] ?? []);
 
-        /** @psalm-var EnvironmentsConfigurationType */
         $this->environmentsConfiguration = $extra['config-plugin-environments'] ?? [];
     }
 
     public static function forRootPackage(Composer $composer): self
     {
-        /** @psalm-suppress PossiblyFalseArgument */
         return new self(
+            /** @phpstan-ignore-next-line argument.type */
             realpath(dirname(Factory::getComposerFile())),
             $composer->getPackage()->getExtra(),
         );
@@ -90,9 +96,7 @@ final class ConfigSettings
     /**
      * Returns the root package configuration.
      *
-     * @return array The root package configuration.
-     *
-     * @psalm-return PackageConfigurationType
+     * @return PackageConfigurationType The root package configuration.
      */
     public function packageConfiguration(): array
     {
@@ -102,9 +106,7 @@ final class ConfigSettings
     /**
      * Returns the environments configuration.
      *
-     * @return array The environments configuration.
-     *
-     * @psalm-return EnvironmentsConfigurationType
+     * @return EnvironmentsConfigurationType The environments configuration.
      */
     public function environmentsConfiguration(): array
     {

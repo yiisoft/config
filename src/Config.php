@@ -29,7 +29,7 @@ final class Config implements ConfigInterface
     private bool $isBuildingParams = false;
 
     /**
-     * @psalm-var array<string, array>
+     * @var array<string, array<mixed>>
      */
     private array $build = [];
 
@@ -51,7 +51,7 @@ final class Config implements ConfigInterface
     ) {
         $environment = empty($environment) ? Options::DEFAULT_ENVIRONMENT : $environment;
 
-        /** @psalm-suppress UnresolvableInclude, MixedArgument */
+        /** @phpstan-ignore-next-line argument.type */
         $mergePlan = new MergePlan(require $paths->absolute($mergePlanFile));
 
         if (!$mergePlan->hasEnvironment($environment)) {
@@ -103,8 +103,11 @@ final class Config implements ConfigInterface
      * Builds the configuration of the group.
      *
      * @param string $group The group name.
+     * @param array<mixed> $result The result of merging.
      *
      * @throws ErrorException If an error occurred during the build.
+     *
+     * @return array<mixed> The built configuration of the group.
      */
     private function buildGroup(string $group, array $result = [], ?string $originalGroup = null): array
     {
@@ -156,22 +159,20 @@ final class Config implements ConfigInterface
      *
      * @throws ErrorException If an error occurred during the build.
      *
-     * @return array The configuration from the file.
+     * @return array<mixed> The configuration from the file.
      */
     private function buildFile(string $filePath): array
     {
         $scopeRequire = static function (): array {
-            /** @psalm-suppress InvalidArgument, MissingClosureParamType */
             set_error_handler(static function (int $errorNumber, string $errorString, string $errorFile, int $errorLine) {
                 throw new ErrorException($errorString, $errorNumber, 0, $errorFile, $errorLine);
             });
 
-            /** @psalm-suppress MixedArgument, PossiblyFalseArgument */
+            /** @phpstan-ignore-next-line argument.type */
             extract(func_get_arg(1), EXTR_SKIP);
 
             /**
-             * @psalm-suppress UnresolvableInclude
-             * @psalm-var array
+             * @var array<mixed> $result
              */
             $result = require func_get_arg(0);
             restore_error_handler();
@@ -185,7 +186,7 @@ final class Config implements ConfigInterface
             $scope['params'] = $this->paramsGroup === null ? [] : $this->build[$this->paramsGroup];
         }
 
-        /** @psalm-suppress TooManyArguments */
+        /** @phpstan-ignore-next-line arguments.count */
         return $scopeRequire($filePath, $scope);
     }
 

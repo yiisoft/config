@@ -14,7 +14,7 @@ interface ConfigInterface
      *
      * @param string $group The configuration group name.
      *
-     * @return array The configuration of the group.
+     * @return array<mixed> The configuration of the group.
      */
     public function get(string $group): array;
 

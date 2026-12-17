@@ -25,7 +25,7 @@ use const E_USER_ERROR;
 final class Merger
 {
     /**
-     * @psalm-var array<int, array>
+     * @var array<mixed>
      */
     private array $cacheKeys = [];
 
@@ -47,12 +47,12 @@ final class Merger
      * Merges two or more arrays into one recursively.
      *
      * @param Context $context Context containing the name of the file, package, group and environment.
-     * @param array $arrayA First array to merge.
-     * @param array $arrayB Second array to merge.
+     * @param array<mixed> $arrayA First array to merge.
+     * @param array<mixed> $arrayB Second array to merge.
      *
      * @throws ErrorException If an error occurred during the merge.
      *
-     * @return array The merged array.
+     * @return array<mixed> The merged array.
      */
     public function merge(Context $context, array $arrayA, array $arrayB): array
     {
@@ -76,12 +76,12 @@ final class Merger
     /**
      * @param Context $context Context containing the name of the file, package, group and environment.
      * @param string[] $recursiveKeyPath The key path for recursive merging of arrays in configuration files.
-     * @param array $arrayA First array to merge.
-     * @param array $arrayB Second array to merge.
+     * @param array<mixed> $arrayA First array to merge.
+     * @param array<mixed> $arrayB Second array to merge.
      *
      * @throws ErrorException If an error occurred during the merge.
      *
-     * @return array The merged array.
+     * @return array<mixed> The merged array.
      */
     private function performMerge(
         Context $context,
@@ -114,7 +114,7 @@ final class Merger
                     || is_array($result[$k])
                 )
             ) {
-                /** @var array $array */
+                /** @var array<mixed> $array */
                 $array = $result[$k] ?? [];
                 $this->setValue(
                     $context,
@@ -152,7 +152,6 @@ final class Merger
                 $isSet = $this->setValue($context, $fullKeyPath, $result, $k, $v);
 
                 if ($isSet && !$isReverseMerge && !$context->isVariable()) {
-                    /** @psalm-suppress MixedPropertyTypeCoercion */
                     ArrayHelper::setValue(
                         $this->cacheKeys,
                         array_merge([$context->layer()], $fullKeyPath),
@@ -167,8 +166,11 @@ final class Merger
 
     /**
      * @param string[] $recursiveKeyPath
+     * @param array<mixed> $array
      *
      * @throws ErrorException If an error occurred during prepare.
+     *
+     * @return array<mixed>
      */
     private function prepareArrayForReverse(
         Context $context,
@@ -212,7 +214,6 @@ final class Merger
 
             $result[$key] = $value;
 
-            /** @psalm-suppress MixedPropertyTypeCoercion */
             ArrayHelper::setValue(
                 $this->cacheKeys,
                 array_merge([$context->layer()], $recursiveKeyPath),
@@ -224,7 +225,8 @@ final class Merger
     }
 
     /**
-     * @psalm-param non-empty-array<array-key, string> $keyPath
+     * @param non-empty-array<array-key, string> $keyPath
+     * @param array<mixed> $array
      */
     private function setValue(Context $context, array $keyPath, array &$array, string $key, mixed $value): bool
     {
@@ -232,7 +234,6 @@ final class Merger
             return false;
         }
 
-        /** @var mixed */
         $array[$key] = $value;
 
         return true;
