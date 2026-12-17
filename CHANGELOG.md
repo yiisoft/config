@@ -1,5 +1,9 @@
 # Yii Config Change Log
 
+## 1.6.4 under development
+
+- no changes in this release.
+
 ## 1.6.3 December 17, 2026
 
 - Chg #207: Replace Psalm with PHPStan (@dyaskur, @vjik)
